@@ -3,3 +3,7 @@ film/vendor/
 film/frames/
 film/check.png
 film/contact.png
+render/frames/
+render/caps/
+render/*.mov
+render/*.log
