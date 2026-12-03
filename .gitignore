@@ -7,3 +7,6 @@ Thumbs.db
 .claude/*
 !.claude/skills/
 skills-lock.json
+maryam/render/sweep*.png
+maryam/render/glitch.png
+maryam/render/w*.log
