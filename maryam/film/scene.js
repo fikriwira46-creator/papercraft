@@ -246,8 +246,8 @@ const buildStation = (i) => {
     () => { // 6 protection: a cradle under nested arches of light
       reserve(0, 0, 6);
       H.stack(ST[i][0], ST[i][1] - 7, [[15, 16, '#fbe7b0'], [12.2, 14, '#fcefc6'], [9.4, 12, '#fff6dc']].map(([w, h, c], k) => ({ pts: archPts(w, h), paint: flat(c), d: k * 0.7 })), { yaw: 0 }).forEach((h2) => add(h2));
-      popup(...cradlePiece(11), { x: 0, z: 2 }); popup(...lilyPiece(5), { x: 6.5, z: 3 }); popup(...figurePiece(4.2, { gown: C.plum }), { x: -9, z: 5 });
-      popup(...figurePiece(3.8, { gown: C.teal, trim: C.cream }), { x: 10, z: 6 });
+      popup(...cradlePiece(11), { x: 0, z: 2 }); popup(...lilyPiece(5), { x: 6.5, z: 3 }); popup(...figurePiece(4.2, { gown: C.plum }), { x: -7, z: 6 });
+      popup(...figurePiece(3.8, { gown: C.teal, trim: C.cream }), { x: 9, z: 7 });
       fill({ tufts: 10, bushes: 4, lilies: 3, buds: 3, tuft: '#9a6a82', bush: C.sage, bloom: C.cream, rock: C.sandD });
     },
     () => { // 7 the mihrab of Zakariya: nested arches, a hanging lamp, a veiled figure at prayer, a rug
@@ -300,8 +300,13 @@ const buildStation = (i) => {
       popup(null, null, { node: mosque, height: 5, x: 0, z: -4, yaw: 0 });
       H.dome(ST[i][0], ST[i][1] - 9, { r: 4, h: 4.6, n: 7, paint: flat(C.teal, { mark: 'scale', size: 0.1 }), yaw: 0 }).forEach((h2) => add(h2));
       for (const x of [-8, 8]) { const t = prismFold([[-1, 0], [1, 0], [1, -2], [-1, -2]], { h: 11, roof: 'pyramid', roofH: 3, paper: H.paper, seed: 93 + x, print: H.cardOpts(ST[i][0] + x, ST[i][1]), paints: { wall: flat(C.cream, { mark: 'brick', size: 0.1 }), roof: flat(C.terra, { mark: 'scale', size: 0.1 }) } }); popup(null, null, { node: t, height: 14, x, z: -8, yaw: 0 }); }
-      popup(...(() => { const R = 5; return P2.drawnPiece((g, ink) => { for (let k = 0; k < 12; k++) { g.save(); g.translate(0, 1.4 * R); g.rotate(k * Math.PI / 6); g.fillStyle = ink(k % 2 ? C.gold : '#f4c860'); D.poly(g, [[-0.45, R * 0.6], [0.45, R * 0.6], [0, R * 1.35]]); g.restore(); } g.fillStyle = ink('#f7d56e'); D.ell(g, 0, 1.4 * R, R * 0.8, R * 0.8); g.fillStyle = ink('#fff0b8'); D.ell(g, 0, 1.4 * R, R * 0.55, R * 0.55); }, { w: R * 3, h: R * 2.8 }); })(), { x: 0, z: -15 });
-      [['IMAN', -6, 2.5, C.terra], ['KESUCIAN', 0, 6, C.teal], ['TAKWA', 6, 2.5, C.plum]].forEach(([w, x, z, col]) => popup(archPts(w.length > 6 ? 9 : 6, 6), (P) => { flat(C.cream)(P); latin(w, w.length > 6 ? 1.1 : 1.45, col, 0.42)(P); }, { x, z, yaw: 0 }));
+      popup((() => { const R = 5.5, pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, r = k % 2 ? R * 0.78 : R * 1.02; pts.push([Math.sin(a) * r, R * 1.1 + Math.cos(a) * r]); } return pts; })(), (P) => {
+        const { box } = P, cx = (box.x0 + box.x1) / 2, cy = box.y0 + box.h / 2;
+        P.gradient('#f6c555', '#e9a935', 0.3); P.felt(0.5);
+        P.layer((g) => { g.beginPath(); g.arc(cx, cy, box.w * 0.34, 0, 7); g.fill(); }, '#fadb7c', { rim: 0.8 });
+        P.layer((g) => { g.beginPath(); g.arc(cx, cy, box.w * 0.22, 0, 7); g.fill(); }, '#fff0b8', { rim: 0.8 });
+        P.innerShade('#a8601a', { alpha: 0.3, blurPx: 10 }); }, { x: 0, z: -15 });
+      [['IMAN', -6.6, 3, '#a8431f'], ['KESUCIAN', 0, 3.6, '#17525a'], ['TAKWA', 6.6, 3, '#4c2f6e']].forEach(([w, x, z, col]) => popup(archPts(w.length > 6 ? 8 : 5, 5), (P) => { flat(C.cream)(P); latin(w, w.length > 6 ? 1.2 : 1.3, col, 0.4)(P); }, { x, z, yaw: 0 }));
       for (const [x, z] of [[-9, 7], [9, 9]]) popup(...lilyPiece(3.4), { x, z, sway: 0.7 });
       fill({ lilies: 3, tufts: 10, bushes: 5, rocks: 3, tuft: '#6a8a5a', bush: C.sageD, bloom: C.cream, rock: C.sandD });
     },
@@ -313,7 +318,7 @@ for (let i = 0; i < 13; i++) buildStation(i);
 // ---- 5. camera: a macro dolly in every shot, cut on the SRT ---------------------------------------------------------
 const SHOT = [  // [target dx, dy, dz, dist, pitch, azim]
   [0, 2, 0, 56, 46, 0.0], [0, 2.5, -1, 54, 44, -0.15], [0, 4, -2, 50, 45, 0.1], [0, 2, -1, 59, 48, -0.12], [0, 2, 0, 50, 46, 0.1], [0, 3, -3, 66, 44, 0.0],
-  [0, 3.5, -4, 54, 45, 0.08], [0, 2, 1, 56, 47, -0.1], [0, 3, -2, 56, 44, 0.0], [0, 3.5, -3, 54, 44, 0.06], [0, 4, -4, 56, 44, 0.0], [0, 3.5, 1, 54, 46, -0.08], [0, 3, -4, 62, 44, 0.05],
+  [0, 3.5, -4, 54, 45, 0.08], [0, 2, 1, 56, 47, -0.1], [0, 3, -2, 56, 44, 0.0], [0, 3.5, -3, 54, 44, 0.06], [0, 4, -4, 56, 44, 0.0], [0, 3.5, 1, 54, 46, -0.08], [0, 3, 0, 62, 44, 0.05],
 ];
 const shotAt = (t) => { let s = 0; for (let k = 0; k < 13; k++) if (t >= START[k]) s = k; return s; };
 H.setCameraController((time, dt, ctx) => {
@@ -326,6 +331,6 @@ H.setCameraController((time, dt, ctx) => {
 });
 for (let s = 0; s < 13; s++) {
   H.cue(START[s], () => H.mixMood(moodOf(WORLD[s].mood)));
-  H.cue(START[s] + 0.25, () => { const list = HS[s].slice().sort((a, b) => b.h.order - a.h.order); list.forEach((p, k) => H.fold(p.h, true, k * 0.018)); });
+  H.cue(START[s] + 0.25, () => { const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order); list.forEach((p, k) => H.fold(p.h, true, k * 0.018)); });
 }
 H.start();
