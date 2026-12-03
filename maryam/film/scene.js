@@ -263,7 +263,7 @@ const buildStation = (i) => {
       popup(archPts(3.6, 6), flat(C.terraD, { mark: 'hatch', size: 0.1 }), { x: 0, z: -8.5, yaw: 0 });
       for (const [x, z] of [[-6, -7], [6, -7]]) popup(archPts(2, 9), flat(C.cream, { mark: 'brick', size: 0.08 }), { x, z, yaw: 0 });
       for (let k = 0; k < 12; k++) popup(...budPiece(between(2.6, 4)), { x: -8 + k * 1.5 + between(-0.4, 0.4), z: between(-1, 8), sway: 0.5 });
-      for (const [x, z] of [[-9, 8], [9, 7]]) popup(...palmPiece(8), { x, z, cross: true, sway: 0.5 });
+      for (const [x, z] of [[-9, 8], [9, 7]]) popup(...budPiece(4.6), { x: x * 0.8, z, sway: 0.5 });
       fill({ buds: 8, tufts: 10, bushes: 5, tuft: C.sageD, bush: C.sage, bloom: C.cream, rock: C.sandD });
     },
     () => { // 9 light from heaven: layered clouds and beams on one small lily
@@ -331,6 +331,6 @@ H.setCameraController((time, dt, ctx) => {
 });
 for (let s = 0; s < 13; s++) {
   H.cue(START[s], () => H.mixMood(moodOf(WORLD[s].mood)));
-  H.cue(START[s] + 0.25, () => { const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order); list.forEach((p, k) => H.fold(p.h, true, k * 0.018)); });
+  H.cue(START[s] + (s === 10 ? -0.9 : 0.25), () => { const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order); list.forEach((p, k) => H.fold(p.h, true, k * 0.018)); });
 }
 H.start();
