@@ -10,3 +10,6 @@ skills-lock.json
 maryam/render/sweep*.png
 maryam/render/glitch.png
 maryam/render/w*.log
+maryam/render/*.png
+maryam/render/r?.log
+maryam/render/s?.log
