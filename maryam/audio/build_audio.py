@@ -60,7 +60,7 @@ sfx *= (1 - d * (1 - 10 ** (-6 / 20)))[:, None]
 sp = act > 0.5
 rms = lambda x, m: np.sqrt(np.mean(x[m] ** 2))
 vo_rms = rms(vo, sp[:, None].repeat(2, 1)); vo_pk = np.abs(vo).max()
-music *= (vo_rms * 10 ** (-24 / 20)) / rms(music, sp[:, None].repeat(2, 1))      # music 24 dB under the voice while it speaks
+music *= (vo_rms * 10 ** (-32 / 20)) / rms(music, sp[:, None].repeat(2, 1))      # music 32 dB under the voice while it speaks
 sfx *= (vo_pk * 10 ** (-20 / 20)) / np.abs(sfx).max()                              # paper peaks 20 dB under the voice peak
 mix = vo + music + sfx; pk = np.abs(mix).max()
 if pk > 0.89: mix *= 0.89 / pk; vo *= 0.89 / pk; music *= 0.89 / pk; sfx *= 0.89 / pk
