@@ -275,7 +275,7 @@ const buildStation = (i) => {
     },
     () => { // 10 QS Ali Imran 42: the arch plaque with the bismillah
       reserve(0, 0, 8);
-      nested(0, -6, 12, 14, [C.cream, C.gold, C.night2], 0.7, (P) => { flat(C.night2)(P); arabic('بِسْمِ ٱللَّهِ', 2.3, C.cream, 0.74)(P); arabic('ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 2.3, C.cream, 0.55)(P); latin('QS. Ali ‘Imran : 42', 0.8, C.gold, 0.3, 700)(P); });
+      nested(0, -6, 12, 14, [C.cream, C.gold, C.night2], 0.7, (P) => { flat(C.night2)(P); arabic('بِسْمِ ٱللَّهِ', 1.7, C.cream, 0.8)(P); arabic('ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 1.7, C.cream, 0.6)(P); latin('QS. Ali ‘Imran : 42', 0.7, C.gold, 0.33, 700)(P); });
       for (const [x, z] of [[-8, 3], [8, 3], [-5, 8], [5, 9]]) popup(...lilyPiece(between(3, 4)), { x, z, sway: 0.7 });
       for (const [x, z] of [[-7, -5], [7, -5], [0, 7]]) popup(...starPiece(3.2), { x, z, sway: 0.5 });
       fill({ stars: 10, tufts: 8, bushes: 3, rocks: 2, tuft: '#3a4a90', bush: '#4a5f9a', bloom: C.gold, rock: '#5a68a8' });
