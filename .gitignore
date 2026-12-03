@@ -4,5 +4,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 .agents/
-.claude/
+.claude/*
+!.claude/skills/
 skills-lock.json
