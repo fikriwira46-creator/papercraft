@@ -149,19 +149,22 @@ const lanternPiece = (h = 3.2) => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink('#ffd37a', 'print'); D.ell(g, 0, 0.4 * h, 0.12 * h, 0.2 * h);
   g.fillStyle = ink(C.goldD); D.rect(g, -0.26 * h, 0.04 * h, 0.52 * h, 0.07 * h);
 }, { w: 0.7 * h, h });
-const cradlePiece = (h = 3) => P2.drawnPiece((g, ink) => {
-  g.fillStyle = ink(C.wood); D.poly(g, [[-0.5 * h, 0.28 * h], [0.5 * h, 0.28 * h], [0.38 * h, 0.02 * h], [-0.38 * h, 0.02 * h]]);
-  g.fillStyle = ink(C.cream); D.ell(g, 0, 0.36 * h, 0.4 * h, 0.2 * h);
-  g.fillStyle = ink(C.rose); D.ell(g, 0.05 * h, 0.42 * h, 0.26 * h, 0.12 * h);
-  g.fillStyle = ink(C.gold); D.ell(g, -0.2 * h, 0.5 * h, 0.07 * h, 0.07 * h);
-  g.fillStyle = ink(shade(C.wood, -0.25), 'print'); D.rect(g, -0.5 * h, 0.0 * h, 1.0 * h, 0.03 * h);
-}, { w: 1.1 * h, h: 0.7 * h });
+const cradlePiece = (h = 3) => P2.drawnPiece((g, ink) => {          // a hooded cradle on rockers, swaddled in cloth (a symbol of protection)
+  g.fillStyle = ink(C.wood); D.ell(g, 0, 0.07 * h, 0.58 * h, 0.07 * h);
+  g.fillStyle = ink(shade(C.wood, -0.15)); D.poly(g, [[-0.5 * h, 0.1 * h], [0.5 * h, 0.1 * h], [0.46 * h, 0.4 * h], [-0.46 * h, 0.4 * h]]);
+  g.fillStyle = ink(C.wood); D.poly(g, [[-0.44 * h, 0.12 * h], [0.44 * h, 0.12 * h], [0.4 * h, 0.38 * h], [-0.4 * h, 0.38 * h]]);
+  g.fillStyle = ink(C.terraD); g.beginPath(); g.moveTo(-0.5 * h, 0.4 * h); g.bezierCurveTo(-0.5 * h, 0.95 * h, -0.02 * h, 0.95 * h, -0.02 * h, 0.4 * h); g.closePath(); g.fill();
+  g.fillStyle = ink(C.terra); g.beginPath(); g.moveTo(-0.44 * h, 0.4 * h); g.bezierCurveTo(-0.44 * h, 0.86 * h, -0.08 * h, 0.86 * h, -0.08 * h, 0.4 * h); g.closePath(); g.fill();
+  g.fillStyle = ink(C.cream); D.ell(g, 0.2 * h, 0.5 * h, 0.3 * h, 0.2 * h);
+  g.fillStyle = ink(C.rose); D.ell(g, 0.24 * h, 0.55 * h, 0.2 * h, 0.12 * h);
+  g.fillStyle = ink(C.gold, 'print'); D.rect(g, -0.44 * h, 0.2 * h, 0.88 * h, 0.04 * h); D.ell(g, -0.26 * h, 0.55 * h, 0.04 * h, 0.04 * h);
+}, { w: 1.3 * h, h: 1.0 * h });
 const jarPiece = (h = 2.4) => P2.drawnPiece((g, ink) => {
   g.fillStyle = ink(C.terraD); D.ell(g, 0, 0.4 * h, 0.3 * h, 0.4 * h); D.rect(g, -0.12 * h, 0.7 * h, 0.24 * h, 0.28 * h);
   g.fillStyle = ink(C.terra); D.ell(g, -0.04 * h, 0.44 * h, 0.22 * h, 0.32 * h);
   g.fillStyle = ink(C.gold, 'print'); D.rect(g, -0.28 * h, 0.4 * h, 0.56 * h, 0.05 * h);
 }, { w: 0.8 * h, h });
-const beamPiece = (h = 14, w = 3.6, col = C.gold) => [[[-w * 0.08, 0], [w * 0.08, 0], [w * 0.5, h], [-w * 0.5, h]], (P) => { P.gradient(shade(col, 0.15), shade(col, -0.05), 0); P.felt(0.4); P.marks('hatch', { color: '#ffffff', alpha: 0.12, size: 0.12, angle: 1.5 }); }];
+const beamPiece = (h = 14, w = 3.6, col = C.gold) => [[[-w * 0.08, 0], [w * 0.08, 0], [w * 0.5, h], [-w * 0.5, h]], (P) => { P.gradient('#fffdf2', '#fff3cf', 0); P.felt(0.4); P.marks('hatch', { color: '#ffe9a8', alpha: 0.25, size: 0.1, angle: 1.5 }); }];
 const cloudPts = (w, h) => { const p = [[-w / 2, 0], [w / 2, 0]]; const n = 5; for (let k = 0; k <= n * 6; k++) { const a = k / (n * 6) * Math.PI, bump = Math.abs(Math.sin(a * n)) * 0.22 + 0.78; p.push([Math.cos(a) * w / 2 * bump, Math.sin(a) * h * bump]); } return p; };
 const bookPiece = (w = 7, h = 5) => [P2.shape.rect(w, h), (P) => {
   P.gradient(C.cream, C.creamD, 0.2); P.felt(0.6);
@@ -242,9 +245,9 @@ const buildStation = (i) => {
     },
     () => { // 6 protection: a cradle under nested arches of light
       reserve(0, 0, 6);
-      H.stack(ST[i][0], ST[i][1] - 6, [[10, 11.5, '#fbe7b0'], [8.2, 10, '#fcefc6'], [6.4, 8.5, '#fff6dc']].map(([w, h, c], k) => ({ pts: archPts(w, h), paint: flat(c), d: k * 0.7 })), { yaw: 0 }).forEach((h2) => add(h2));
-      popup(...cradlePiece(8), { x: 0, z: 1 }); popup(...lilyPiece(4.4), { x: 5, z: 2 }); popup(...figurePiece(4.2, { gown: C.plum }), { x: -6, z: 3 });
-      popup(...figurePiece(3.8, { gown: C.teal, trim: C.cream }), { x: 7, z: 4 });
+      H.stack(ST[i][0], ST[i][1] - 7, [[15, 16, '#fbe7b0'], [12.2, 14, '#fcefc6'], [9.4, 12, '#fff6dc']].map(([w, h, c], k) => ({ pts: archPts(w, h), paint: flat(c), d: k * 0.7 })), { yaw: 0 }).forEach((h2) => add(h2));
+      popup(...cradlePiece(11), { x: 0, z: 2 }); popup(...lilyPiece(5), { x: 6.5, z: 3 }); popup(...figurePiece(4.2, { gown: C.plum }), { x: -9, z: 5 });
+      popup(...figurePiece(3.8, { gown: C.teal, trim: C.cream }), { x: 10, z: 6 });
       fill({ tufts: 10, bushes: 4, lilies: 3, buds: 3, tuft: '#9a6a82', bush: C.sage, bloom: C.cream, rock: C.sandD });
     },
     () => { // 7 the mihrab of Zakariya: nested arches, a hanging lamp, a veiled figure at prayer, a rug
@@ -272,14 +275,14 @@ const buildStation = (i) => {
     },
     () => { // 10 QS Ali Imran 42: the arch plaque with the bismillah
       reserve(0, 0, 8);
-      nested(0, -6, 12, 14, [C.cream, C.gold, C.night2], 0.7, (P) => { flat(C.night2)(P); arabic('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 1.15, C.cream, 0.6)(P); latin('QS. Ali ‘Imran : 42', 0.62, C.gold, 0.34, 700)(P); });
+      nested(0, -6, 12, 14, [C.cream, C.gold, C.night2], 0.7, (P) => { flat(C.night2)(P); arabic('بِسْمِ ٱللَّهِ', 2.3, C.cream, 0.74)(P); arabic('ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 2.3, C.cream, 0.55)(P); latin('QS. Ali ‘Imran : 42', 0.8, C.gold, 0.3, 700)(P); });
       for (const [x, z] of [[-8, 3], [8, 3], [-5, 8], [5, 9]]) popup(...lilyPiece(between(3, 4)), { x, z, sway: 0.7 });
       for (const [x, z] of [[-7, -5], [7, -5], [0, 7]]) popup(...starPiece(3.2), { x, z, sway: 0.5 });
       fill({ stars: 10, tufts: 8, bushes: 3, rocks: 2, tuft: '#3a4a90', bush: '#4a5f9a', bloom: C.gold, rock: '#5a68a8' });
     },
     () => { // 11 the verse in calligraphy
       reserve(0, 0, 9);
-      nested(0, -7, 14, 17, [C.cream, C.terra, '#1f5963'], 0.7, (P) => { flat('#1f5963')(P); ['يٰمَرْيَمُ اِنَّ اللّٰهَ', 'اصْطَفٰىكِ وَطَهَّرَكِ', 'وَاصْطَفٰىكِ عَلٰى', 'نِسَاۤءِ الْعٰلَمِيْنَ'].forEach((l, k) => arabic(l, 1.55, k === 3 ? C.gold : C.cream, 0.74 - k * 0.15)(P)); });
+      nested(0, -7, 14, 17, [C.cream, C.terra, '#1f5963'], 0.7, (P) => { flat('#1f5963')(P); ['يٰمَرْيَمُ اِنَّ اللّٰهَ', 'اصْطَفٰىكِ وَطَهَّرَكِ', 'وَاصْطَفٰىكِ عَلٰى', 'نِسَاۤءِ الْعٰلَمِيْنَ'].forEach((l, k) => arabic(l, 1.85, k === 3 ? C.gold : C.cream, 0.78 - k * 0.17)(P)); });
       for (const [x, z] of [[-8, 4], [8, 4], [-5, 8], [5, 8], [0, 10]]) popup(...lilyPiece(between(3, 4.2)), { x, z, sway: 0.7 });
       fill({ stars: 8, lilies: 4, tufts: 8, bushes: 3, tuft: C.tealD, bush: C.teal, bloom: C.gold, rock: '#4a8a8a' });
     },
@@ -309,7 +312,7 @@ for (let i = 0; i < 13; i++) buildStation(i);
 
 // ---- 5. camera: a macro dolly in every shot, cut on the SRT ---------------------------------------------------------
 const SHOT = [  // [target dx, dy, dz, dist, pitch, azim]
-  [0, 2, 0, 56, 46, 0.0], [0, 2.5, -1, 54, 44, -0.15], [0, 4, -2, 50, 45, 0.1], [0, 2, -1, 59, 48, -0.12], [0, 2, 0, 50, 46, 0.1], [0, 2.5, -2, 50, 44, 0.0],
+  [0, 2, 0, 56, 46, 0.0], [0, 2.5, -1, 54, 44, -0.15], [0, 4, -2, 50, 45, 0.1], [0, 2, -1, 59, 48, -0.12], [0, 2, 0, 50, 46, 0.1], [0, 3, -3, 66, 44, 0.0],
   [0, 3.5, -4, 54, 45, 0.08], [0, 2, 1, 56, 47, -0.1], [0, 3, -2, 56, 44, 0.0], [0, 3.5, -3, 54, 44, 0.06], [0, 4, -4, 56, 44, 0.0], [0, 3.5, 1, 54, 46, -0.08], [0, 3, -4, 62, 44, 0.05],
 ];
 const shotAt = (t) => { let s = 0; for (let k = 0; k < 13; k++) if (t >= START[k]) s = k; return s; };
