@@ -44,7 +44,7 @@ def flap(at, gain, pan):
     e = np.sin(np.pi * np.linspace(0, 1, L)) ** 2 * np.exp(-np.linspace(0, 4, L)); n *= e * gain
     sfx[i0:i0 + L, 0] += n * (1 - pan); sfx[i0:i0 + L, 1] += n * pan
 for k, s0 in enumerate(START):
-    for j in range(5 if k else 4): flap(s0 + 0.05 + j * rng.uniform(.18, .5) + (0.0 if j else 0), rng.uniform(.5, 1) * (1 if j == 0 else .7), rng.uniform(.3, .7))
+    for j in range(5 if k else 4): flap(s0 + 0.25 + j * rng.uniform(.18, .5) + (0.0 if j else 0), rng.uniform(.5, 1) * (1 if j == 0 else .7), rng.uniform(.3, .7))
 # 4. ducking: music and sfx step down while the narrator speaks
 mono = np.abs(vo).mean(1); win = int(0.05 * SR)
 env = np.sqrt(np.convolve(mono ** 2, np.ones(win) / win, 'same')); act = (env > 0.01).astype(float)

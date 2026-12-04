@@ -460,6 +460,6 @@ H.setCameraController((time, dt, ctx) => {
 });
 for (let s = 0; s < N; s++) {
   H.cue(START[s], () => H.mixMood(moodOf(WORLD[s].mood)));
-  H.cue(Math.max(0.05, START[s] - 1.8), () => { const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order); list.forEach((p, k) => H.fold(p.h, true, p.d + k * 0.018)); });
+  H.cue(START[s] + 0.25, () => { const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order); list.forEach((p, k) => H.fold(p.h, true, p.d + k * 0.018)); });
 }
 H.start();
