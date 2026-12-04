@@ -31,3 +31,6 @@ maryam/part3/render/frames/
 maryam/part3/render/caps/
 maryam/part3/storyboard/img/
 maryam/part3/storyboard/sheet.html
+maryam/part3/render/*.mov
+maryam/part3/render/*.zip
+maryam/part3/render/*.png
