@@ -24,3 +24,10 @@ maryam/part2/render/w?.log
 maryam/part2/render/*.mp4
 maryam/part2/render/*.zip
 maryam/part2/render/*.png
+maryam/part3/audio/*.wav
+maryam/part3/film/stills/
+maryam/part3/film/frames/
+maryam/part3/render/frames/
+maryam/part3/render/caps/
+maryam/part3/storyboard/img/
+maryam/part3/storyboard/sheet.html
