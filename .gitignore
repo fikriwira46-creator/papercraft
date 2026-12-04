@@ -14,3 +14,7 @@ maryam/render/*.png
 maryam/render/r?.log
 maryam/render/s?.log
 maryam/render/*.zip
+maryam/part2/audio/*.wav
+maryam/part2/film/stills/
+maryam/part2/film/frames/
+maryam/part2/render/frames/
