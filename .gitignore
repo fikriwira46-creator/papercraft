@@ -18,3 +18,8 @@ maryam/part2/audio/*.wav
 maryam/part2/film/stills/
 maryam/part2/film/frames/
 maryam/part2/render/frames/
+maryam/part2/render/caps/
+maryam/part2/render/*.mov
+maryam/part2/render/w?.log
+maryam/part2/render/*.mp4
+maryam/part2/render/*.zip
