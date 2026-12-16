@@ -1,5 +1,5 @@
 // Sayyidah Maryam - Part 4: the first trial, the annunciation. Sixteen new pop-up dioramas, slow camera, pieces fold up from the ground,
-// a second wave of pieces rises mid-shot, near foreground cards add depth. No faces; Jibril shown only as light and wings of light.
+// a second wave of pieces rises mid-shot, near foreground cards add depth. No faces, and the angel is never shown.
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, prismFold } from 'papercraft/lib/paperkit-3d.js';
 import { polarCameraPos } from 'papercraft/lib/paper-motion.js';
@@ -16,7 +16,7 @@ const C = {
 const D = P2.draw2, { shade, mix } = P2;
 const ST = Array.from({ length: 15 }, (_, i) => [[-66, -22, 22, 66][i % 4], [-66, -22, 22, 66][Math.floor(i / 4)]]);
 const N = ST.length;
-const START = [0, 3.1, 8.6, 17.4, 23.3, 30.7, 35.2, 41.0, 46.2, 54.8, 59.5, 63.4, 68.0, 74.2, 80.6], END = 88.0;   // the part ends at 1:28
+const START = [0, 3.1, 8.6, 15.8, 21.0, 27.9, 32.4, 38.2, 43.4, 52.0, 56.6, 60.55, 65.2, 71.4, 77.8], END = 85.6;
 const WORLD = [
   { g: '#2f3570', m: ['#f3d98c', '#8e9ed8'], mood: 'night', spark: 1 }, { g: '#4f4a8e', m: ['#fff3c8', '#b9aee0'], mood: 'dusk', spark: 1 },
   { g: '#e7c691', m: ['#fff0d0', '#b9803a'], mood: 'golden', rip: 1 }, { g: '#bfe0d2', m: ['#fff8dc', '#6fa5a0'], mood: 'day' },
@@ -421,9 +421,9 @@ const buildStation = (i) => {
       for (const [x, z] of [[-6, 5], [6, 5], [0, 8]]) popup(...starPiece(between(2.6, 3.4)), { x, z, sway: 0.5 });
       fill({ stars: 5, tufts: 6, bushes: 2, rocks: 2, tuft: '#34508a', bush: '#3a5a98', bloom: C.gold, rock: '#4a5f9e' }); fg(i);
     },
-    () => { // 2 Jibril comes with a message: a column of light with wings of light, a veiled figure from behind
-      reserve(0, 0, 8); lightCol(0, -8, 20); popup(...wingPiece(11, -1), { x: -6.5, z: -6.5 }); popup(...wingPiece(11, 1), { x: 6.5, z: -6.5 });
-      popup(...figurePiece(5, { gown: C.plum, trim: C.gold }), { x: 0, z: 5 }); popup(...lanternPiece(3.6), { x: -5, z: 6 });
+    () => { // 2 a message from God reaches her: Maryam in her mihrab at night, a sealed scroll glowing before her (no angel is shown)
+      reserve(0, 0, 8); nested(0, -8, 15, 18, ['#4f4a8e', '#6a5aa8', '#2f2a66'], 0.6); popup(...scrollPiece(7.5), { x: 0, z: -2 }); H.lamp(ST[i][0], 4, ST[i][1] - 0.5, 1.4);
+      popup(...figurePiece(5, { gown: C.plum, trim: C.gold }), { x: 0, z: 5 }); popup(...lanternPiece(3.6), { x: -6, z: 2 }); popup(...lanternPiece(3.6), { x: 6, z: 2 });
       for (const [x, z] of [[-11, -2], [11, -1], [-8, 9], [8, 9]]) popup(...starPiece(between(2.4, 3.6), pick([C.gold, C.cream])), { x, z, sway: 0.5 });
       for (const x of [-14, 14]) popup(...datePalm(10), { x, z: -10, yaw: x < 0 ? 0.12 : -0.12 });
       fill({ stars: 6, tufts: 6, bushes: 3, rocks: 2, tuft: '#5a4f98', bush: '#6a5aa0', bloom: C.gold, rock: '#6a5aa0' }); fg(i);
@@ -436,7 +436,7 @@ const buildStation = (i) => {
       fill({ lilies: 3, tufts: 8, bushes: 3, rocks: 2, tuft: '#9a7a3a', bush: C.sage, bloom: C.gold, rock: C.sandD }); fg(i);
     },
     () => { // 4 "a messenger of your Lord, to give you a gift": a scroll of light carried on ribbons
-      reserve(0, 0, 8); popup(...scrollPiece(11), { x: 0, z: -3 }); popup(...wingPiece(8, -1), { x: -8, z: -4 }); popup(...wingPiece(8, 1), { x: 8, z: -4 });
+      reserve(0, 0, 8); popup(...scrollPiece(11), { x: 0, z: -3 }); for (const x of [-8, 8]) popup(...lanternPiece(4.4), { x, z: -3 });
       for (const [x, z, R] of [[-10, 3, 3.2], [10, 3, 3.6]]) popup(swirlPts(R), flat(C.gold), { x, z, yaw: 0, sway: 0.3 });
       for (let k = 0; k < 3; k++) popup(cloudPts(13 - k * 2, 4.6), flat(mix('#fff8dc', '#d8efe6', k / 2)), { x: -10 + k * 10, z: -13 - k, yaw: 0 });
       for (const [x, z] of [[-5, 6], [5, 7], [0, 10]]) popup(...dovePiece(3), { x, z, sway: 0.4 });
@@ -463,8 +463,8 @@ const buildStation = (i) => {
       for (const x of [-13, 13]) popup(...datePalm(9), { x, z: -8, yaw: x < 0 ? 0.12 : -0.12 });
       fill({ stars: 8, tufts: 6, bushes: 2, rocks: 2, tuft: '#34508a', bush: '#3a5a98', bloom: C.gold, rock: '#4a5f9e' }); fg(i);
     },
-    () => { // 8 she asks Jibril: the figure faces the light, arcs of her words rise between them
-      reserve(0, 0, 8); lightCol(5, -7, 17); popup(...wingPiece(9, 1), { x: 11, z: -6 });
+    () => { // 8 she asks: arcs of her words rise toward the crescent and the stars (no angel is shown)
+      reserve(0, 0, 8); popup(...moonPiece(4.4), { x: 7, z: -9 }); for (const x of [-12, 12]) popup(...datePalm(9.5), { x, z: -8, yaw: x < 0 ? 0.12 : -0.12 });
       popup(...figurePiece(5, { gown: C.plum, trim: C.gold }), { x: -6, z: 3 });
       for (const [R, col, x] of [[3, '#f3d98c', -1], [4.4, '#e9c56a', -0.6], [5.8, '#f3d98c', -0.2]]) popup(rainbowPts(R, 0.8), flat(col), { x, z: 1 - R * 0.3, yaw: -0.5 });
       for (const [x, z] of [[-11, -4], [-12, 6], [0, 9]]) popup(...starPiece(between(2.4, 3.4)), { x, z, sway: 0.5 });

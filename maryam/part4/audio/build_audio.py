@@ -1,8 +1,8 @@
 import numpy as np, subprocess, wave, sys
 SR = 48000
-VO_IN = '/root/.claude/uploads/2c6c7474-7012-5cc4-aac4-c8ba2d488067/07964514-Daeng_aqil_part_4.MP3'
-START = [0, 3.1, 8.6, 17.4, 23.3, 30.7, 35.2, 41.0, 46.2, 54.8, 59.5, 63.4, 68.0, 74.2, 80.6, 88.4]
-W2 = [0, 0, 4.0, 0, 3.5, 0, 0, 0, 3.8, 0, 0, 0, 3.0, 0, 3.5, 0]
+VO_IN = '/root/.claude/uploads/2c6c7474-7012-5cc4-aac4-c8ba2d488067/bea93c2d-Daeng_aqil_part_4_fix.MP3'
+START = [0, 3.1, 8.6, 15.8, 21.0, 27.9, 32.4, 38.2, 43.4, 52.0, 56.6, 60.55, 65.2, 71.4, 77.8]
+W2 = [0, 0, 4.0, 0, 3.5, 0, 0, 0, 3.8, 0, 0, 0, 3.0, 0, 3.5]
 def ff(*a): subprocess.run(['ffmpeg', '-y', '-v', 'error', *a], check=True)
 def read(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
@@ -13,7 +13,7 @@ def write(path, x):
 ff('-i', VO_IN, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=7', '-ar', str(SR), '-ac', '2', 'vo.wav')
 vo = read('vo.wav'); N = len(vo) + SR * 2; t = np.arange(N) / SR
 vo = np.vstack([vo, np.zeros((N - len(vo), 2))]); dur = len(vo) / SR - 2
-CUT = 88.0; dur = min(dur, CUT)                                  # the part ends at 1:28
+CUT = 85.6; dur = min(dur, CUT)                                  # the part ends with the voice
 vo *= np.clip((CUT - t) / 0.15, 0, 1)[:, None]                  # a tiny fade so the cut never clicks
 rng = np.random.default_rng(44)
 # 2. music: a slow ambient pad (Dm / Bb / Gm / A drone chords) with sparse soft bells on a D hijaz-like scale
