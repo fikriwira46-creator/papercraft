@@ -14,9 +14,9 @@ const C = {
   olive: '#7d8f4e', oliveD: '#566a36', water: '#7fb9d0', dove: '#f1e6cc', wine: '#7a2f3f',
 };
 const D = P2.draw2, { shade, mix } = P2;
-const ST = Array.from({ length: 16 }, (_, i) => [[-66, -22, 22, 66][i % 4], [-66, -22, 22, 66][Math.floor(i / 4)]]);
+const ST = Array.from({ length: 15 }, (_, i) => [[-66, -22, 22, 66][i % 4], [-66, -22, 22, 66][Math.floor(i / 4)]]);
 const N = ST.length;
-const START = [0, 3.1, 8.6, 17.4, 23.3, 30.7, 35.2, 41.0, 46.2, 54.8, 59.5, 63.4, 68.0, 74.2, 80.6, 88.4], END = 92.9;
+const START = [0, 3.1, 8.6, 17.4, 23.3, 30.7, 35.2, 41.0, 46.2, 54.8, 59.5, 63.4, 68.0, 74.2, 80.6], END = 88.0;   // the part ends at 1:28
 const WORLD = [
   { g: '#2f3570', m: ['#f3d98c', '#8e9ed8'], mood: 'night', spark: 1 }, { g: '#4f4a8e', m: ['#fff3c8', '#b9aee0'], mood: 'dusk', spark: 1 },
   { g: '#e7c691', m: ['#fff0d0', '#b9803a'], mood: 'golden', rip: 1 }, { g: '#bfe0d2', m: ['#fff8dc', '#6fa5a0'], mood: 'day' },

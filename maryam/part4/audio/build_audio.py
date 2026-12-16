@@ -13,6 +13,8 @@ def write(path, x):
 ff('-i', VO_IN, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=7', '-ar', str(SR), '-ac', '2', 'vo.wav')
 vo = read('vo.wav'); N = len(vo) + SR * 2; t = np.arange(N) / SR
 vo = np.vstack([vo, np.zeros((N - len(vo), 2))]); dur = len(vo) / SR - 2
+CUT = 88.0; dur = min(dur, CUT)                                  # the part ends at 1:28
+vo *= np.clip((CUT - t) / 0.15, 0, 1)[:, None]                  # a tiny fade so the cut never clicks
 rng = np.random.default_rng(44)
 # 2. music: a slow ambient pad (Dm / Bb / Gm / A drone chords) with sparse soft bells on a D hijaz-like scale
 def tone(f, t, harm=(1, .45, .2, .1)):
@@ -31,7 +33,7 @@ while tt < N / SR - 3:
     tl = np.arange(i1 - i0) / SR; b = (np.sin(2 * np.pi * f * tl) + .3 * np.sin(2 * np.pi * f * 2.76 * tl)) * np.exp(-tl * 1.6) * (1 - np.exp(-tl * 60)) * 0.05
     p = rng.uniform(.25, .75); bells[i0:i1, 0] += b * (1 - p); bells[i0:i1, 1] += b * p; tt += rng.uniform(3.0, 5.5)
 music = np.stack([pad, pad * 0.97], 1) + bells
-music *= np.clip(t / 2.5, 0, 1)[:, None] * np.clip((dur + 1.2 - t) / 3.5, 0, 1)[:, None]
+music *= np.clip(t / 2.5, 0, 1)[:, None] * np.clip((dur - t) / 3.5, 0, 1)[:, None]
 # 3. very soft paper sfx on every cut and rise (warm: low-passed noise bursts)
 def lowpass(x, fc):
     a = np.exp(-2 * np.pi * fc / SR); y = np.zeros_like(x); s = 0.0
@@ -65,6 +67,7 @@ rms = lambda x, m: np.sqrt(np.mean(x[m] ** 2))
 vo_rms = rms(vo, sp[:, None].repeat(2, 1)); vo_pk = np.abs(vo).max()
 music *= (vo_rms * 10 ** (-34 / 20)) / rms(music, sp[:, None].repeat(2, 1))      # music 32 dB under the voice while it speaks
 sfx *= (vo_pk * 10 ** (-22 / 20)) / np.abs(sfx).max()                              # paper peaks 20 dB under the voice peak
+sfx *= np.clip((dur - t) / 0.3, 0, 1)[:, None]
 mix = vo + music + sfx; pk = np.abs(mix).max()
 if pk > 0.89: mix *= 0.89 / pk; vo *= 0.89 / pk; music *= 0.89 / pk; sfx *= 0.89 / pk
 write('stem_vo.wav', vo[:int(dur * SR)]); write('stem_music.wav', music[:int(dur * SR)]); write('stem_sfx.wav', sfx[:int(dur * SR)]); write('mix.wav', mix[:int(dur * SR)])
