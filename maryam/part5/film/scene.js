@@ -56,8 +56,8 @@ const between = (a, b) => a + rnd() * (b - a);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const HS = ST.map(() => []);
 let cur = 0;
-const add = (h, d = 0) => { HS[cur].push({ h, d }); return h; };
-const popup = (pts, paint, o = {}) => add(H.popup(pts, paint, { ...o, yaw: o.yaw ?? (o.cross === true ? 0.45 : 0), x: ST[cur][0] + (o.x || 0), z: ST[cur][1] + (o.z || 0) }), o.delay || 0);
+const add = (h, d = 0, front = false) => { HS[cur].push({ h, d, front }); return h; };   // front: it opens from the viewer's side, so it never passes through the card behind it
+const popup = (pts, paint, o = {}) => add(H.popup(pts, paint, { ...o, yaw: o.yaw ?? (o.cross === true ? 0.45 : 0), x: ST[cur][0] + (o.x || 0), z: ST[cur][1] + (o.z || 0) }), o.delay || 0, !!o.front);
 
 // ---- printed ground: one torn sheet per station + its own marks + a river / path / rug / tiles where the story needs it ----
 const band = (g, X, Z, ppu, pts, w, col) => { g.strokeStyle = col; g.lineWidth = w * ppu; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, z], k) => (k ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.stroke(); };
@@ -415,10 +415,11 @@ const signPts = (w, h) => rrect(w, h, Math.min(w, h) * 0.16);
 
 // the back wall of the stage: a tall printed sky with a scalloped cloud top; it hides the other dioramas behind it
 const SKY = { night: ['#1c2558', '#3d4a96'], dusk: ['#574a94', '#e39a90'], golden: ['#f0b45e', '#fbe3ac'], day: ['#7cc0cf', '#dcefdc'] };
+const SKYH = [];
 const stage = (cols, deco = 'clouds', hills = null) => {
   const [top, bot] = cols, W = 62, HH = 27, pts = [[-W / 2, 0], [W / 2, 0]];
   for (let k = 0; k <= 48; k++) pts.push([W / 2 - k * W / 48, HH - 1.6 + 1.6 * Math.abs(Math.sin(k * Math.PI / 6))]);
-  popup(pts, (P) => {
+  SKYH[cur] = popup(pts, (P) => {
     P.gradient(top, bot, 0.6); P.felt(0.6); const { box } = P;
     P.draw((g) => {
       if (deco === 'stars') for (let k = 0; k < 90; k++) { const x = between(-W / 2, W / 2), y = between(6, HH - 2), s = between(0.1, 0.34); g.fillStyle = k % 3 ? 'rgba(255,240,205,0.85)' : 'rgba(240,190,90,0.9)'; g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? s * 0.35 : s * 1.5; g.lineTo(x + Math.sin(a) * r, y + Math.cos(a) * r); } g.fill(); }
@@ -507,7 +508,7 @@ const S = [
     stage(['#e98f6c', '#fbd9a8'], 'scales', ['#c9654a', '#e08a5e']);
     popup(rrect(12.5, 15, 0.5), all(flat('#fbf4e2'), (P) => P.draw((g) => { g.fillStyle = 'rgba(70,110,170,0.35)'; for (let k = 0; k < 7; k++) g.fillRect(-5.2, 2.2 + k * 1.75, 10.4, 0.1); g.strokeStyle = '#3a3560'; g.lineWidth = 0.32; g.lineCap = 'round'; for (let k = 0; k < 6; k++) { g.beginPath(); for (let j = 0; j <= 40; j++) { const x = -4.7 + j * (k === 5 ? 0.14 : 0.23), y = 11.3 - k * 1.75 + Math.sin(j * 1.25 + k) * 0.34 * (0.6 + 0.4 * Math.sin(j * 0.6 + k * 2)); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } g.fillStyle = '#2d2a5a'; g.beginPath(); for (let j = 0; j < 40; j++) { const a = j / 40 * TAU, r = 1.9 + 0.55 * Math.sin(a * 5) + 0.3 * Math.sin(a * 9 + 1); g.lineTo(2.4 + Math.cos(a) * r, 4.4 + Math.sin(a) * r); } g.fill(); for (const [x, y, r] of [[-0.4, 2.7, 0.35], [4.6, 7.2, 0.3], [0.1, 6.4, 0.25]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } })), { x: 0, z: -7, yaw: 0 });
     const X = group(...[0.785, -0.785].map((r, k) => { const c = card(rrect(1.7, 11, 0.6, -5.5), flat('#d6402f')); c.rotation.z = r; c.position.z = k * 0.2; return c; })); const xg = group(at(X, 0, 9, 0.7)); anim((t) => { const k = 1.7 - 0.7 * ramp(t, 1.15, 1.5); X.scale.set(k, k, 1); });
-    place(xg, 13, { x: 0, z: -6, delay: 0.9 });
+    place(xg, 13, { x: 0, z: -5.6, delay: 0.9, front: true });
     const pen = pencilNode(12); pen.rotation.z = -0.5; anim((t) => { pen.rotation.z = -0.5 + 0.05 * Math.sin(t * 2); }); place(group(at(pen, 0, 0.2, 0)), 12, { x: 4.6, z: -3.2 });
     popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#2d2a5a'); D.ell(g, 0.4, 0.55, 3.2, 0.55); g.fillStyle = ink('#4a5fae'); D.rect(g, -3.6, 0.4, 3.4, 2.5, 0.6); g.fillStyle = ink('#8ea6e0'); D.rect(g, -3.1, 1.9, 1.7, 0.5, 0.2); g.fillStyle = ink(C.wood); D.rect(g, -0.4, 0.9, 1, 1.5, 0.2); }, { w: 7.6, h: 3.1 }), { x: -3, z: 0, yaw: 0 });
     popup(...rockPiece(4, '#fbf4e2'), { x: 7, z: 5, yaw: 0 }); popup(...rockPiece(3, '#f0e2c4'), { x: -8, z: 7, yaw: 0 });
@@ -520,15 +521,16 @@ const S = [
     place(cl, 18, { x: -1, z: -6 });
     const p = soul(8.4, 'm', '#5b6fae', '#a9b6de', { x: -2.6, z: 1, star: 0.06 });
     const tag = tagNode(6.6, 9, '#f3e3bd', [['NILAI', 1.5, C.terraD, 0.62], ['0', 4.6, '#c23c2c', 0.31]]), post = card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.wood); D.rect(g, 2.6, 0, 0.8, 12.6, 0.2); D.rect(g, -1, 11.6, 4.4, 0.8, 0.2); D.rect(g, -0.25, 10.2, 0.5, 2); }, { w: 7.6, h: 12.8 }));
-    const tg = at(tag, 0, 10.4, 0.5); anim((t) => { tg.rotation.z = 0.3 * Math.sin(t * 2.2) * Math.exp(-t * 0.16); }); place(group(post, tg), 12.6, { x: 4.6, z: -1.4, delay: 0.7 });
+    const tg = at(tag, 0, 10.4, 0.5); anim((t) => { tg.rotation.z = 0.3 * Math.sin(t * 2.2) * Math.exp(-t * 0.16); }); place(group(post, tg), 12.6, { x: 4.6, z: -1.4, delay: 0.7, front: true });
     for (const [x, z, w] of [[-7, 5, 4.4], [3, 6, 5]]) popup(P2.shape.mound(rnd, { w, h: 0.9, lobes: 4, depth: 0.1 }), flat('#8fb0e0'), { x, z, yaw: 0 });
   },
   () => { // 3 "there is a difference between who we are ... and what we do": two tall windows, gold and blue; the second opens on "dan apa yang kita lakukan"
     stage(['#f2a65a', '#fde7bb'], 'rays', ['#d98a45', '#eeb469']);
-    const win = (x, col, inner, txt, tc, d) => { nested(x, -5, 8.8, 16.4, [shade(col, -0.18), col, inner], 0.55).forEach((h2) => { HS[cur][HS[cur].length - 1]; }); words(8.7, 2.8, col, [[txt, 1.24, tc, 0.5]], { x, z: -0.6, delay: d }); };
-    const n0 = HS[cur].length; win(-4.7, '#f0b840', '#fff1c6', 'SIAPA KITA', '#6a3a10', 0.2);
-    const n1 = HS[cur].length; win(4.7, '#4a86b8', '#cfe4ee', 'PERILAKU KITA', '#fff6e0', 5.6); for (let k = n1; k < HS[cur].length; k++) HS[cur][k].d = Math.max(HS[cur][k].d, 5.35 + (k - n1) * 0.08);
-    rayWheel(3.3, 10, { x: -4.7, z: -3.1, delay: 0.4 }, ['#f2b632', '#fde39a'], 0.2, 12); soul(9.6, 'w', '#8a5aa6', '#f2b632', { x: -4.7, z: -2, delay: 0.5 });
+    const win = (x, col, inner, txt, tc, d) => { nested(x, -5, 8.8, 16.4, [shade(col, -0.18), col, inner], 0.55); words(8.7, 2.8, col, [[txt, 1.24, tc, 0.5]], { x, z: -0.6, delay: d, front: true }); };
+    const n0 = HS[cur].length; win(-4.7, '#f0b840', '#fff1c6', 'SIAPA KITA', '#6a3a10', 0.8);
+    for (let k = 0; k < 3; k++) { HS[cur][n0 + k].d = 0; HS[cur][n0 + k].lead = HS[cur][n0]; }   // the three panels of a window rise as one piece
+    const n1 = HS[cur].length; win(4.7, '#4a86b8', '#cfe4ee', 'PERILAKU KITA', '#fff6e0', 5.6); for (let k = n1; k < HS[cur].length; k++) HS[cur][k].lead = k - n1 < 3 ? HS[cur][n1] : null, HS[cur][k].d = k - n1 < 3 ? 5.35 : Math.max(HS[cur][k].d, 5.6);
+    rayWheel(3.3, 10, { x: -4.7, z: -3.1, delay: 0.4, front: true }, ['#f2b632', '#fde39a'], 0.2, 12); soul(9.6, 'w', '#8a5aa6', '#f2b632', { x: -4.7, z: -2, delay: 0.5, front: true });
     const foot = (k) => card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink(k % 2 ? '#2f5f8c' : '#d8734c'); D.ell(g, 0, 1.0, 0.62, 0.95); D.ell(g, 0, 2.3, 0.78, 0.85); for (let j = 0; j < 4; j++) D.ell(g, -0.6 + j * 0.4, 3.15 - Math.abs(j - 1) * 0.08, 0.23, 0.27); }, { w: 1.9, h: 3.6 }));
     const fs = [[-1.8, 1.4, 0.3], [1.1, 4.4, -0.25], [-1.3, 7.4, 0.2], [1.6, 10.2, -0.3]].map(([x, y, r], k) => { const f = at(foot(k), x, y, 0); f.rotation.z = r; anim((t) => f.scale.setScalar(0.001 + ramp(t, 6.0 + k * 0.42, 6.35 + k * 0.42))); return f; });
     place(group(...fs), 13, { x: 4.7, z: -2.9, delay: 5.6 });
@@ -546,16 +548,16 @@ const S = [
   () => { // 5 "we were not created, not designed like the angels": a designer's blueprint of a human being, measured lines, tools (no angel shown)
     stage(['#1f4f86', '#3f86b8'], 'grid');
     popup(rrect(16.5, 18.5, 0.5), (P) => { P.gradient('#2d6aa6', '#1f4f86', 0.5); P.felt(0.5); P.draw((g) => { g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.06; for (let k = -8; k <= 8; k++) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 18.5); g.stroke(); } for (let k = 0; k < 19; k++) { g.beginPath(); g.moveTo(-8.25, k); g.lineTo(8.25, k); g.stroke(); } g.strokeStyle = 'rgba(255,252,240,0.9)'; g.lineWidth = 0.16; g.strokeRect(-7.6, 0.7, 15.2, 17.1); g.setLineDash([0.5, 0.35]); g.beginPath(); g.arc(0, 8, 5.9, 0, 7); g.stroke(); g.setLineDash([]); for (const [x1, y1, x2, y2] of [[-6.6, 2.2, -6.6, 13.6], [-3.2, 1.5, 3.2, 1.5]]) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); const v = x1 === x2; for (const [x, y] of [[x1, y1], [x2, y2]]) { g.beginPath(); g.moveTo(x - (v ? 0.5 : 0), y - (v ? 0 : 0.5)); g.lineTo(x + (v ? 0.5 : 0), y + (v ? 0 : 0.5)); g.stroke(); } } }); title('MANUSIA', 2.3, '#fff6dc', 0.86)(P); P.innerShade('#0f2a50', { alpha: 0.35, blurPx: 9 }); }, { x: 0, z: -7, yaw: 0 });
-    const body = card(...person(11.4, 'm', '#e8dcc0', '#c9b88f')), st = at(starCard(1.15), 0, 6.4, 0.25), n = group(body, st); anim((t) => { const k = 0.001 + ramp(t, 1.7, 2.3) * (1 + 0.08 * Math.sin(t * 2.4)); st.scale.set(k, k, 1); }); place(n, 11.4, { x: 0, z: -5.6, delay: 0.5 }); n.position.y = 0;
-    const pen = pencilNode(11.5), pg = group(at(pen, 0, 0.3, 0)); anim((t) => { pen.rotation.z = -0.32 + 0.06 * Math.sin(t * 2.6); pen.position.x = 0.35 * Math.sin(t * 1.3); }); place(pg, 11, { x: 5.8, z: -2.6, delay: 0.9 });
-    popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f0b840'); D.poly(g, [[-3.6, 0], [3.6, 0], [-3.6, 7.6]]); g.fillStyle = ink('#c98a22', 'print'); for (let k = 0; k < 11; k++) D.rect(g, -3 + k * 0.55, 0, 0.1, k % 2 ? 0.5 : 0.85); g.fillStyle = ink('#c98a22', 'print'); D.poly(g, [[-2.6, 1.6], [-0.3, 1.6], [-2.6, 4.2]]); }, { w: 7.4, h: 7.8 }), { x: -5.2, z: -1.6, yaw: 0, delay: 3.8 });
+    const body = card(...person(11.4, 'm', '#e8dcc0', '#c9b88f')), st = at(starCard(1.15), 0, 6.4, 0.25), n = group(body, st); anim((t) => { const k = 0.001 + ramp(t, 1.7, 2.3) * (1 + 0.08 * Math.sin(t * 2.4)); st.scale.set(k, k, 1); }); place(n, 11.4, { x: 0, z: -5.6, delay: 0.5, front: true }); n.position.y = 0;
+    const pen = pencilNode(11.5), pg = group(at(pen, 0, 0.3, 0)); anim((t) => { pen.rotation.z = -0.32 + 0.06 * Math.sin(t * 2.6); pen.position.x = 0.35 * Math.sin(t * 1.3); }); place(pg, 11, { x: 5.8, z: -2.6, delay: 0.9, front: true });
+    popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f0b840'); D.poly(g, [[-3.6, 0], [3.6, 0], [-3.6, 7.6]]); g.fillStyle = ink('#c98a22', 'print'); for (let k = 0; k < 11; k++) D.rect(g, -3 + k * 0.55, 0, 0.1, k % 2 ? 0.5 : 0.85); g.fillStyle = ink('#c98a22', 'print'); D.poly(g, [[-2.6, 1.6], [-0.3, 1.6], [-2.6, 4.2]]); }, { w: 7.4, h: 7.8 }), { x: -5.2, z: -1.6, yaw: 0, delay: 3.8, front: true });
     popup(rectPts(12, 1.5), all(flat('#f3dcb0'), (P) => P.draw((g) => { g.fillStyle = '#6a4a2a'; for (let k = 0; k < 24; k++) g.fillRect(-5.8 + k * 0.5, k % 4 ? 1.0 : 0.75, 0.09, 0.8); })), { x: 1.5, z: 2.6, yaw: 0, delay: 4.1 });
   },
   () => { // 6 "but a mistake does not erase our dignity": dark clouds slide off a turning golden sun
     stage(['#4f8fc0', '#f6dfae'], 'rays', ['#5d9a78', '#8fbf7e']);
     rayWheel(7.4, 11.5, { x: 0, z: -9 }, ['#f0a92c', '#fbd564'], 0.14, 16);
     popup(...sunPiece(0.01 + 4.2), { x: 0, z: -30, delay: 9 });
-    const mk = (x0, x1, y, w, h, col, zz, d) => { const c = puff(w, h, col), n = group(card(rectPts(0.9, y + 1), flat('#6f7aa0')), c); n.children[0].position.z = -0.3; anim((t) => { const u = ramp(t, 2.9, 5.6); n.position.x = x0 + (x1 - x0) * u + 0.25 * Math.sin(t * 0.8 + d); c.position.y = y + 0.2 * Math.sin(t * 1.1 + d); }); place(group(n), y + h, { x: 0, z: zz, delay: d }); };
+    const mk = (x0, x1, y, w, h, col, zz, d) => { const c = puff(w, h, col), n = group(card(rectPts(0.9, y + 1), flat('#6f7aa0')), c); n.children[0].position.z = -0.3; anim((t) => { const u = ramp(t, 2.9, 5.6); n.position.x = x0 + (x1 - x0) * u + 0.25 * Math.sin(t * 0.8 + d); c.position.y = y + 0.2 * Math.sin(t * 1.1 + d); }); place(group(n), y + h, { x: 0, z: zz, order: -d * 10 }); };
     mk(-1.8, -9.5, 8.6, 13, 7, '#7480a8', -6.6, 0.1); mk(3.2, 10, 11, 12, 6.4, '#8d98bd', -5.4, 0.25); mk(0.6, -8, 4.4, 10, 5, '#a9b2d0', -4.2, 0.4);
     const p = soul(7.4, 'w', '#c25a7a', '#f7dfa0', { x: 0, z: -2 });
     for (const [x, z] of [[-7, 3], [7, 2.6], [-4.6, 7], [5, 7.4]]) popup(...lilyPiece(between(3, 4)), { x, z, sway: 0.7, delay: 3.6 });
@@ -564,8 +566,8 @@ const S = [
   () => { // 7 "we often assume that behaviour...": a cracked mirror; what the figure sees is a dim, broken shape
     stage(['#6a3f78', '#c98aa6'], 'scales', ['#7f4c88', '#a2689a']);
     popup(archPts(12.6, 18), all(flat('#d99a2e', { mark: 'scale', size: 0.1 }), (P) => P.draw((g) => { g.strokeStyle = '#8a5a14'; g.lineWidth = 0.18; g.beginPath(); g.moveTo(-5.6, 0.6); g.lineTo(-5.6, 11.7); g.arc(0, 11.7, 5.6, Math.PI, 0, true); g.lineTo(5.6, 0.6); g.stroke(); })), { x: 0, z: -7, yaw: 0 });
-    popup(archPts(10.2, 16), (P) => { P.gradient('#b9cfe0', '#7f98bd', 0.5); P.felt(0.4); P.draw((g) => { g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(-4.6, 5); g.lineTo(-1, 14.6); g.lineTo(0.8, 14.8); g.lineTo(-4.6, 1); g.fill(); g.fillStyle = 'rgba(52,54,96,0.8)'; for (const [dx, y0, y1] of [[-0.5, 1, 5.2], [0.7, 5.2, 8.8], [-0.3, 8.8, 14]]) { g.save(); g.beginPath(); g.rect(-5, y0, 10, y1 - y0); g.clip(); g.beginPath(); g.moveTo(-2.6 + dx, 0); g.lineTo(2.6 + dx, 0); g.lineTo(1.7 + dx, 6.8); g.lineTo(-1.7 + dx, 6.8); g.fill(); g.beginPath(); g.ellipse(dx, 9.4, 1.35, 1.8, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(dx, 7.2, 2.1, 1.5, 0, 0, 7); g.fill(); g.restore(); } g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 0.13; g.lineJoin = 'round'; const c = [1.2, 9]; for (const r of [[[2.6, 11], [2.2, 13], [3.4, 14.4]], [[3.2, 8.4], [5.1, 7]], [[-1, 8.2], [-3, 9], [-5.1, 7.8]], [[0.4, 6], [1.4, 3.6], [0.2, 0]], [[-0.6, 11], [-2.8, 12.6], [-3.4, 15]]]) { g.beginPath(); g.moveTo(...c); r.forEach((q) => g.lineTo(...q)); g.stroke(); } g.beginPath(); g.moveTo(2.6, 11); g.lineTo(3.2, 8.4); g.lineTo(0.4, 6); g.lineTo(-1, 8.2); g.lineTo(-0.6, 11); g.closePath(); g.stroke(); }); P.innerShade('#2a3560', { alpha: 0.4, blurPx: 10 }); }, { x: 0, z: -6.2, yaw: 0, delay: 0.1 });
-    soul(9, 'w', '#e0a03c', '#fff0c8', { x: 1.4, z: -2, delay: 0.3, star: 0.1 });
+    popup(archPts(10.2, 16), (P) => { P.gradient('#b9cfe0', '#7f98bd', 0.5); P.felt(0.4); P.draw((g) => { g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(-4.6, 5); g.lineTo(-1, 14.6); g.lineTo(0.8, 14.8); g.lineTo(-4.6, 1); g.fill(); g.fillStyle = 'rgba(52,54,96,0.8)'; for (const [dx, y0, y1] of [[-0.5, 1, 5.2], [0.7, 5.2, 8.8], [-0.3, 8.8, 14]]) { g.save(); g.beginPath(); g.rect(-5, y0, 10, y1 - y0); g.clip(); g.beginPath(); g.moveTo(-2.6 + dx, 0); g.lineTo(2.6 + dx, 0); g.lineTo(1.7 + dx, 6.8); g.lineTo(-1.7 + dx, 6.8); g.fill(); g.beginPath(); g.ellipse(dx, 9.4, 1.35, 1.8, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(dx, 7.2, 2.1, 1.5, 0, 0, 7); g.fill(); g.restore(); } g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 0.13; g.lineJoin = 'round'; const c = [1.2, 9]; for (const r of [[[2.6, 11], [2.2, 13], [3.4, 14.4]], [[3.2, 8.4], [5.1, 7]], [[-1, 8.2], [-3, 9], [-5.1, 7.8]], [[0.4, 6], [1.4, 3.6], [0.2, 0]], [[-0.6, 11], [-2.8, 12.6], [-3.4, 15]]]) { g.beginPath(); g.moveTo(...c); r.forEach((q) => g.lineTo(...q)); g.stroke(); } g.beginPath(); g.moveTo(2.6, 11); g.lineTo(3.2, 8.4); g.lineTo(0.4, 6); g.lineTo(-1, 8.2); g.lineTo(-0.6, 11); g.closePath(); g.stroke(); }); P.innerShade('#2a3560', { alpha: 0.4, blurPx: 10 }); }, { x: 0, z: -6.2, yaw: 0, order: -5 });
+    soul(9, 'w', '#e0a03c', '#fff0c8', { x: 1.4, z: -2, delay: 0.3, star: 0.1, front: true });
     popup(...lanternPiece(4.6), { x: -6.6, z: -1.6 }); popup(...lanternPiece(4.6), { x: 7, z: -1.6 }); H.lamp(ST[cur][0] - 7.4, 3, ST[cur][1] - 1, 0.7);
     popup(...budPiece(3.6), { x: -5, z: 5 }); popup(...budPiece(3), { x: 6, z: 6 });
   },
@@ -579,7 +581,7 @@ const S = [
     const b1 = box(4.6, 1.9, '#9c4630', 'SALAH', 0, -5.4, 1.25), b2 = box(3.7, 1.8, '#6d4d8c', 'GAGAL', 0.2, -3.5, 1.05); L.add(b1, b2); const st = at(starCard(1.75), 0, -3.7, 0.5); R.add(st);
     const bg = group(beam, L, R); bg.position.set(0, 14.3, 0.7);
     anim((t) => { b2.scale.setScalar(0.001 + ramp(t, 1.6, 1.9)); const a = 0.05 * Math.sin(t * 1.5) + 0.27 * ramp(t, 1.7, 2.7) + 0.05 * Math.sin((t - 2.7) * 5) * Math.exp(-Math.max(0, t - 2.7) * 1.6) * ramp(t, 2.5, 2.8); bg.rotation.z = a; for (const [q, s] of [[L, -1], [R, 1]]) { q.position.set(s * 5.4, 0, 0.2); q.rotation.z = -a + 0.03 * Math.sin(t * 2 + s); } st.rotation.z = 0.15 * Math.sin(t * 1.4); });
-    place(group(bg), 16, { x: 0, z: -5, delay: 0.25 });
+    place(group(bg), 16, { x: 0, z: -5, order: -5 });
     soul(6.4, 'm', '#e0705a', '#fbe0b0', { x: 0, z: -0.4 }); popup(...bushPiece(4.6, C.sage, C.gold), { x: -7.6, z: 4 }); popup(...bushPiece(4.4, C.sageD, C.cream), { x: 7.6, z: 4.6 });
   },
   () => { // 9 "a mistaken belief": the "0" tag again; a round red stamp lands on it and the tag folds down
@@ -587,14 +589,14 @@ const S = [
     const tg = tagNode(12, 15, '#f3e3bd', [['NILAI DIRI', 1.7, C.terraD, 0.77], ['= PERILAKU', 1.6, C.terraD, 0.63]]); const h1 = place(group(at(tg, 0, 13.5, 0)), 15, { x: 0, z: -6 });
     const sp = card(cog(4.4, 20, 0.93), all(flat('#c7382a'), (P) => P.draw((g) => { g.strokeStyle = '#fff0dc'; g.lineWidth = 0.28; g.beginPath(); g.arc(0, 0, 3.6, 0, 7); g.stroke(); }), title('KELIRU', 1.95, '#fff4e2', 0.5))); sp.rotation.z = 0.2;
     anim((t) => { const k = 1.55 - 0.55 * ramp(t, 1.0, 1.3) + 0.04 * Math.sin((t - 1.3) * 18) * Math.exp(-Math.max(0, t - 1.3) * 7) * (t > 1.3 ? 1 : 0); sp.scale.set(k, k, 1); });
-    place(group(at(sp, 1.6, 3.9, 0)), 13, { x: 0, z: -4.6, delay: 0.7 });
+    place(group(at(sp, 1.6, 3.9, 0)), 13, { x: 0, z: -4.6, delay: 0.7, front: true });
     for (const [x, z] of [[-7.4, -2], [7.4, -2.6]]) popup(...bushPiece(5, C.sage, C.gold), { x, z }); flowers(4, 3, 9);
   },
   () => { // 10 "did God not say in the Quran, Al-Isra verse 70": a night mosque, an open mushaf, lanterns, the verse's name
     stage(['#1b2456', '#4450a0'], 'stars', ['#2b3674', '#3a4790']);
     place(group(at(card([...Array.from({ length: 31 }, (_, k) => { const a = 0.9 + k / 30 * 4.48; return [Math.cos(a) * 2.5, Math.sin(a) * 2.5]; }), ...Array.from({ length: 29 }, (_, k) => { const a = 5.0 - (k + 1) / 30 * 3.72; return [0.95 + Math.cos(a) * 2.04, Math.sin(a) * 2.04]; })], flat('#f4dc9a')), -4.4, 15.2, 0)), 20, { x: 0, z: -18.4 }); popup(...mosquePiece(13.4), { x: 0, z: -11, yaw: 0 }); H.lamp(ST[cur][0], 4, ST[cur][1] - 8, 1.2, 14);
     popup(...rehalPiece(7), { x: 0, z: -5, yaw: 0 });
-    words(13.5, 4, '#f4e2b4', [['QS. AL-ISRA : 70', 1.85, '#1f5a60', 0.5]], { x: 0, z: -1.6, delay: 3.9 });
+    words(13.5, 4, '#f4e2b4', [['QS. AL-ISRA : 70', 1.85, '#1f5a60', 0.5]], { x: 0, z: -1.6, delay: 3.9, front: true });
     for (const [x, z, d] of [[-6.4, -5.4, 0.4], [6.4, -5.4, 0.6]]) { popup(...lanternPiece(4.6), { x, z, delay: d }); H.lamp(ST[cur][0] + x, 2.6, ST[cur][1] + z + 0.8, 0.6); }
     for (const [x, z] of [[-4.4, 7], [4.6, 7.4]]) popup(...starPiece(2.8), { x, z, sway: 0.5, delay: 2.4 });
   },
@@ -610,21 +612,21 @@ const S = [
     stage(['#f3a35c', '#fdeac0'], 'rays', ['#7fae72', '#a6c884']);
     for (const [R, col, z] of [[14, '#d8573e', -13.6], [12.2, '#f0b840', -13], [10.4, '#58a08e', -12.4], [8.6, '#4a78b8', -11.8]]) popup(Array.from({ length: 62 }, (_, k) => { const o = k < 31, a = (o ? 1 - k / 30 : (k - 31) / 30) * Math.PI, r = o ? R : R - 1.9; return [Math.cos(a) * r, Math.sin(a) * r]; }), flat(col), { x: 0, z, yaw: 0 });
     const crowd = [[-6.9, -5, 8.6, 'e', '#7a9a6a', '#f4e8c8'], [-2.4, -6, 9.6, 'm', '#3f7fb0', '#f4e2b4'], [2.3, -6, 9.3, 'w', '#c2577c', '#fbe0b0'], [6.9, -5, 8.6, 'w', '#6d4d8c', '#f2b632'], [-4.7, -1, 6, 'w', '#f0a63c', '#fff0c8'], [0, -0.6, 5.2, 'm', '#d8573e', '#fbe0b0'], [4.7, -1, 6.2, 'm', '#2f8082', '#f4e2b4']];
-    crowd.forEach(([x, z, h, k, a, b], j) => soul(h, k, a, b, { x, z, delay: 0.25 + j * 0.22, star: 0.095 }));
+    crowd.forEach(([x, z, h, k, a, b], j) => soul(h, k, a, b, { x, z, delay: (j < 4 ? 0.3 : 0.1) + j * 0.22, star: 0.095, front: j > 3 }));
     flowers(6, 3.5, 9, { delay: 1.8 });
   },
   () => { // 13 "look at the verse; God does not say...": a magnifying glass slides across the open page
     stage(['#3b6fa8', '#cfe3ea'], 'scales', ['#4f86b4', '#86b2cc']);
     popup(rrect(16, 15.4, 0.5), all(flat('#fbf2da'), (P) => P.draw((g) => { g.strokeStyle = '#c98a22'; g.lineWidth = 0.22; g.strokeRect(-7.4, 0.7, 14.8, 14); g.lineWidth = 0.09; g.strokeRect(-6.95, 1.15, 13.9, 13.1); }), arabic('وَلَقَدْ كَرَّمْنَا', 3.75, '#1f5a60', 0.70), arabic('بَنِي آدَمَ', 3.9, '#1f5a60', 0.30)), { x: 0, z: -7, yaw: 0 });
     const ring = card(disc(3.9), all(flat('#c98a22'), (P) => P.draw((g) => { g.strokeStyle = '#fbe6a6'; g.lineWidth = 0.18; g.beginPath(); g.arc(0, 0, 3.55, 0, 7); g.stroke(); })), { holes: [disc(3.1)] }), hd = card(rrect(1.4, 6.4, 0.5, -10), flat('#9c4630')); hd.rotation.z = 0.5; const m = group(hd, at(ring, 0, 0, 0.15));
-    anim((t) => { const u = ramp(t, 0.9, 4.2); m.position.set(4.6 - 9.0 * u + 0.2 * Math.sin(t * 1.3), 10.2 + 0.7 * Math.sin(u * Math.PI) - 0.1, 0); }); place(group(m), 14, { x: 0, z: -5.4, delay: 0.45 });
+    anim((t) => { const u = ramp(t, 0.9, 4.2); m.position.set(4.6 - 9.0 * u + 0.2 * Math.sin(t * 1.3), 10.2 + 0.7 * Math.sin(u * Math.PI) - 0.1, 0); }); place(group(m), 14, { x: 0, z: -5.4, delay: 0.45, front: true });
     popup(...rehalPiece(5), { x: -6.8, z: 1.4, yaw: 0 }); popup(...lanternPiece(4), { x: 7.2, z: 1 }); popup(...tuftPiece(3, C.tealD), { x: 0, z: 6 });
   },
   () => { // 14 "'is' and 'will' honour, but God says": SEDANG and AKAN stand up, then fold away; one arch stays waiting
     stage(['#8a5aa6', '#f0b7a0'], 'rays', ['#a06a9c', '#c98aa0']);
-    const post = (x, z, txt, col, d) => { const n = group(card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.wood); D.rect(g, -0.5, 0, 1, 6.2, 0.2); g.fillStyle = ink('#7a4a28'); D.rect(g, -1.6, 0, 3.2, 0.8, 0.3); }, { w: 3.6, h: 6.4 })), at(card(signPts(8, 4.6), all(flat(col), title(txt, 1.95, '#fff6e0', 0.5))), 0, 5.4, 0.3)); return place(n, 10, { x, z, delay: d }); };
-    drop(post(-4.15, -5, 'SEDANG', '#4a78b8', 0), 2.3); drop(post(4.15, -5, 'AKAN', '#58a08e', 0.75), 2.5);
-    for (const [x, d] of [[-4.15, 0.3], [4.15, 1.0]]) { const X = group(...[0.785, -0.785].map((r, k) => { const c = card(rrect(1.1, 7.4, 0.4, -3.7), flat('#d6402f')); c.rotation.z = r; c.position.z = k * 0.16; return c; })); drop(place(group(at(X, 0, 7.8, 0)), 11, { x, z: -4.1, delay: 1.35 + d * 0.3 }), x < 0 ? 2.25 : 2.45); }
+    const post = (x, z, txt, col, d) => { const n = group(card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink(C.wood); D.rect(g, -0.5, 0, 1, 6.2, 0.2); g.fillStyle = ink('#7a4a28'); D.rect(g, -1.6, 0, 3.2, 0.8, 0.3); }, { w: 3.6, h: 6.4 })), at(card(signPts(8, 4.6), all(flat(col), title(txt, 1.95, '#fff6e0', 0.5))), 0, 5.4, 0.3)); return place(n, 10, { x, z, delay: d, front: true }); };
+    drop(post(-4.15, -5, 'SEDANG', '#4a78b8', 0.3), 2.3); drop(post(4.15, -5, 'AKAN', '#58a08e', 0.75), 2.5);
+    for (const [x, d] of [[-4.15, 0.3], [4.15, 1.0]]) { const X = group(...[0.785, -0.785].map((r, k) => { const c = card(rrect(1.1, 7.4, 0.4, -3.7), flat('#d6402f')); c.rotation.z = r; c.position.z = k * 0.16; return c; })); drop(place(group(at(X, 0, 7.8, 0)), 11, { x, z: -4.1, delay: 1.35 + d * 0.3, front: true }), x < 0 ? 2.25 : 2.45); }
     popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#c98a22'); D.poly(g, [[-5, 0], [5, 0], [4.2, 1.6], [-4.2, 1.6]]); D.poly(g, [[-3.6, 1.4], [3.6, 1.4], [3, 2.8], [-3, 2.8]]); }, { w: 10.4, h: 3 }), { x: 0, z: -8.6, yaw: 0, delay: 2.4 });
     rayWheel(5.6, 9.6, { x: 0, z: -9.6, delay: 2.55 }, ['#f0a92c', '#fde39a'], 0.3, 16);
     flowers(4, 4, 9);
@@ -654,16 +656,16 @@ const S = [
   () => { // 18 "it is the behaviour that gets mended": gold runs into the cracks, a brush, a pot of gold
     stage(['#e0a03c', '#fdf0c8'], 'rays', ['#c9872e', '#e6ae54']);
     popup(rectPts(12, 3), flat('#a86c3e', { mark: 'hatch', size: 0.1 }), { x: 0, z: -4.6, yaw: 0 });
-    const a = card(...bigJar(13, '#33140f', 0.026)), b = at(card(...bigJar(13, '#ffd34a', 0.04)), 0, 0, 0.14), wipe = group(at(group(a, b), 0, 3, 0.3)); anim((t) => { b.visible = t > 0.75; const k = 1 + 0.03 * Math.sin((t - 0.75) * 9) * Math.exp(-Math.max(0, t - 0.75) * 3) * (t > 0.75 ? 1 : 0); wipe.children[0].scale.set(k, k, 1); }); place(wipe, 15, { x: 0, z: -4.6 });
-    const br = card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a4a2a'); D.rect(g, -0.45, 3.4, 0.9, 7.6, 0.4); g.fillStyle = ink('#8fa5b0'); D.rect(g, -0.75, 2.6, 1.5, 1.3, 0.2); g.fillStyle = ink('#f2b632'); D.poly(g, [[-0.8, 2.8], [0.8, 2.8], [0.5, 0.8], [0, 0], [-0.5, 0.8]]); }, { w: 2, h: 11.2 })); anim((t) => { br.rotation.z = -0.75 + 0.16 * Math.sin(t * 5); br.position.set(2.5 + 0.5 * Math.sin(t * 2.5), 9.2 - t * 0.9, 1.2); }); place(group(br), 14, { x: 0, z: -4, delay: 0.15 });
+    const a = card(...bigJar(13, '#33140f', 0.026)), b = at(card(...bigJar(13, '#ffd34a', 0.04)), 0, 0, 0.14), wipe = group(at(group(a, b), 0, 3, 0.3)); anim((t) => { b.visible = t > 0.75; const k = 1 + 0.03 * Math.sin((t - 0.75) * 9) * Math.exp(-Math.max(0, t - 0.75) * 3) * (t > 0.75 ? 1 : 0); wipe.children[0].scale.set(k, k, 1); }); place(wipe, 15, { x: 0, z: -4.6, order: -4 });
+    const br = card(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a4a2a'); D.rect(g, -0.45, 3.4, 0.9, 7.6, 0.4); g.fillStyle = ink('#8fa5b0'); D.rect(g, -0.75, 2.6, 1.5, 1.3, 0.2); g.fillStyle = ink('#f2b632'); D.poly(g, [[-0.8, 2.8], [0.8, 2.8], [0.5, 0.8], [0, 0], [-0.5, 0.8]]); }, { w: 2, h: 11.2 })); anim((t) => { br.rotation.z = -0.75 + 0.16 * Math.sin(t * 5); br.position.set(2.5 + 0.5 * Math.sin(t * 2.5), 9.2 - t * 0.9, 1.2); }); place(group(br), 14, { x: 0, z: -4, order: -5 });
     popup(...jarPiece(3.4), { x: -5.6, z: -0.6 }); flowers(2, 3, 7);
   },
   () => { // 19 "not belittling ourselves as human beings": the figure stands tall on a hill at sunrise, star bright, doves and flowers
     stage(['#f0955a', '#fdeec0'], 'rays');
     rayWheel(9.6, 13, { x: 0, z: -14 }, ['#f0a92c', '#fde08a'], 0.12, 20);
     [[34, 6.4, '#7fb07a', -11], [28, 4.6, '#94c284', -8.8], [22, 3.0, '#aed094', -6.6]].forEach(([w, h, c, z]) => popup(Array.from({ length: 33 }, (_, k) => { const a = k / 32 * Math.PI; return [Math.cos(a) * w / 2, Math.sin(a) * h]; }), flat(c, { mark: 'scallop', size: 0.1 }), { x: 0, z, yaw: 0 }));
-    const n = group(at(group(), 0, 0, 0)), body = card(...person(12.6, 'w', '#a83a5c', '#f2b632')), s = at(starCard(1.7), 0, 7.2, 0.3); body.position.y = s.position.y * 0; const up = group(body, s); up.position.y = 1.6; n.add(up); anim((t) => { const k = 1 + 0.16 * ramp(t, 1.6, 3) + 0.07 * Math.sin(t * 2.1); s.scale.set(k, k, 1); s.rotation.z = 0.12 * Math.sin(t); }); place(n, 14, { x: 0, z: -5.4, delay: 0.3 });
-    popup(Array.from({ length: 25 }, (_, k) => { const a = k / 24 * Math.PI; return [Math.cos(a) * 7, Math.sin(a) * 2.6]; }), flat('#c4dda4', { mark: 'scallop', size: 0.1 }), { x: 0, z: -4.4, yaw: 0 });
+    const n = group(at(group(), 0, 0, 0)), body = card(...person(12.6, 'w', '#a83a5c', '#f2b632')), s = at(starCard(1.7), 0, 7.2, 0.3); body.position.y = s.position.y * 0; const up = group(body, s); up.position.y = 1.6; n.add(up); anim((t) => { const k = 1 + 0.16 * ramp(t, 1.6, 3) + 0.07 * Math.sin(t * 2.1); s.scale.set(k, k, 1); s.rotation.z = 0.12 * Math.sin(t); }); place(n, 14, { x: 0, z: -5.4, delay: 0.3, front: true });
+    popup(Array.from({ length: 25 }, (_, k) => { const a = k / 24 * Math.PI; return [Math.cos(a) * 7, Math.sin(a) * 2.6]; }), flat('#c4dda4', { mark: 'scallop', size: 0.1 }), { x: 0, z: -4.4, yaw: 0, delay: 0.62, front: true });
     for (const [x, z, d] of [[-7.4, -2.4, 1.2], [7.4, -2.4, 1.4], [-5.4, 1.6, 1.7], [5.6, 1.8, 1.9]]) popup(...dovePiece(3), { x, z, sway: 0.4, delay: d });
     [[-7.6, 5], [-3.4, 4.6], [0.4, 5.6], [4, 4.8], [7.8, 5.2], [-5.4, 8.4], [2.2, 8.6], [6, 8.8]].forEach(([x, z], k) => popup(...lilyPiece(between(3.2, 4.2), [{}, { petal: C.rose, petal2: C.roseD }, { petal: '#f4c26a', petal2: '#e09a3a' }][k % 3]), { x, z, sway: 0.7, delay: 0.8 + k * 0.12 }));
   },
@@ -684,19 +686,25 @@ const shotAt = (t) => { let s = 0; for (let k = 0; k < N; k++) if (t >= START[k]
 const ease = (u) => u * u * (3 - 2 * u);
 let shown = -1;
 H.onStep((time) => {
-  const s = shotAt(time); if (s !== shown) { shown = s; HS.forEach((l, k) => l.forEach((p) => { p.h.group.visible = k === s; })); }   // only the diorama on stage is standing
+  const s = shotAt(time); if (s !== shown) { shown = s; HS.forEach((l, k) => l.forEach((p) => { p.h.group.visible = k === s; })); SKYH[s].reset(1); }   // the painted sky already stands at the cut: no gap behind the rising pieces
+  // a piece that rises later is not on the page before its turn, so nothing rises through it
+  for (const p of HS[s]) if (!p.h.swayAmp) { const r = p.h.pivot.rotation, x = r.x; r.x = x * Math.min(1, Math.abs(x) / 0.3); }   // the hinge's settling bounce is damped near upright, so stacked cards never cut into each other
+  for (const p of HS[s]) if (p.front) p.h.pivot.rotation.x = Math.abs(p.h.pivot.rotation.x);
+  for (const p of HS[s]) if (p.lead) p.h.pivot.rotation.x = p.lead.h.pivot.rotation.x;
+  const lt = time - START[s] - 0.12; for (const p of HS[s]) if (p.d >= 0.3) { const k = ramp(lt, p.d - 0.04, p.d + 0.22); p.h.group.visible = k > 0.002; p.h.group.scale.setScalar(Math.max(0.002, k)); }   // only the diorama on stage is standing
+  for (const d of DROPS[s]) { const k = 1 - ramp(time - START[s], d.t + 0.4, d.t + 0.75); if (k < 1) { d.h.group.scale.setScalar(Math.max(0.002, k)); d.h.group.visible = k > 0.002; } }   // a dropped piece is cleared off the page
   for (const f of ANIM[s]) f(time - START[s]);
 });
 H.onRestart(() => { shown = -1; });
 H.setCameraController((time, dt, ctx) => {
   const s = shotAt(time), dur = (START[s + 1] ?? END) - START[s], u = ease(Math.min(1, (time - START[s]) / dur));
   const [dx, dy, dz, dist, pitch, az] = SHOTS[s][0].map((v, k) => v + (SHOTS[s][1][k] - v) * u), tgt = [ST[s][0] + dx, dy, ST[s][1] + dz];
-  ctx.target.set(...tgt); ctx.camera.position.set(...polarCameraPos({ target: tgt, azim: az, pitchDeg: pitch, dist, time, drift: 0.08 })); ctx.camera.lookAt(ctx.target); ctx.fitShadow(ctx.lights, ctx.target);
+  ctx.target.set(...tgt); ctx.setFocus(...tgt); ctx.camera.position.set(...polarCameraPos({ target: tgt, azim: az, pitchDeg: pitch, dist, time, drift: 0.08 })); ctx.camera.lookAt(ctx.target); ctx.fitShadow(ctx.lights, ctx.target);
 });
 for (let s = 0; s < N; s++) {
   H.cue(START[s], () => H.mixMood(moodOf(WORLD[s].mood)));
   H.cue(START[s] + 0.12, () => {                       // everything rises from the page just after the cut, on the paper sounds
-    const list = HS[s].slice().sort((a, b) => a.h.order - b.h.order), one = list.filter((p) => p.d < 1), two = list.filter((p) => p.d >= 1);
+    const list = HS[s].filter((p) => p.h !== SKYH[s]).sort((a, b) => a.h.order - b.h.order), one = list.filter((p) => p.d < 1), two = list.filter((p) => p.d >= 1);
     one.forEach((p, k) => H.fold(p.h, true, p.d + k * 0.012)); two.forEach((p) => H.fold(p.h, true, p.d));
   });
   for (const d of DROPS[s]) H.cue(START[s] + d.t, () => H.fold(d.h, false, 0));
