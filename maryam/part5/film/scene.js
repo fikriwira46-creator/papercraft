@@ -596,7 +596,7 @@ const S = [
     stage(['#1b2456', '#4450a0'], 'stars', ['#2b3674', '#3a4790']);
     place(group(at(card([...Array.from({ length: 31 }, (_, k) => { const a = 0.9 + k / 30 * 4.48; return [Math.cos(a) * 2.5, Math.sin(a) * 2.5]; }), ...Array.from({ length: 29 }, (_, k) => { const a = 5.0 - (k + 1) / 30 * 3.72; return [0.95 + Math.cos(a) * 2.04, Math.sin(a) * 2.04]; })], flat('#f4dc9a')), -4.4, 15.2, 0)), 20, { x: 0, z: -18.4 }); popup(...mosquePiece(13.4), { x: 0, z: -11, yaw: 0 }); H.lamp(ST[cur][0], 4, ST[cur][1] - 8, 1.2, 14);
     popup(...rehalPiece(7), { x: 0, z: -5, yaw: 0 });
-    words(13.5, 4, '#f4e2b4', [['QS. AL-ISRA : 70', 1.85, '#1f5a60', 0.5]], { x: 0, z: -1.6, delay: 3.9, front: true });
+    words(13.5, 4, '#f4e2b4', [['QS. AL-ISRA : 70', 1.85, '#1f5a60', 0.5]], { x: 0, z: -2.8, delay: 3.9, front: true });
     for (const [x, z, d] of [[-6.4, -5.4, 0.4], [6.4, -5.4, 0.6]]) { popup(...lanternPiece(4.6), { x, z, delay: d }); H.lamp(ST[cur][0] + x, 2.6, ST[cur][1] + z + 0.8, 0.6); }
     for (const [x, z] of [[-4.4, 7], [4.6, 7.4]]) popup(...starPiece(2.8), { x, z, sway: 0.5, delay: 2.4 });
   },
@@ -674,9 +674,9 @@ for (let i = 0; i < N; i++) { cur = i; rnd = P2.rng(5100 + i * 41); S[i](); }
 
 // ---- camera: slow, low and theatrical; a different move every shot ---------------------------------------------------
 const SHOTS = [ // [target dx, dy, dz, dist, pitch, azim]; a -> b over the shot
-  [[0.8, 6.4, -5, 51, 30, 0.16], [0, 6.8, -5, 44, 25, 0.02]], [[-0.4, 6, -2, 51, 31, -0.2], [1, 6.8, -3, 48, 25, 0.08]], [[-3.4, 6.2, -4, 42, 25, -0.12], [0, 6.4, -4, 54, 27, 0.05]],
-  [[-1, 6.6, -3, 46, 24, 0.22], [0.4, 5.2, -2, 48, 28, -0.04]], [[0, 9.4, -6, 47, 21, -0.14], [0, 6.8, -5, 53, 27, 0.06]], [[0, 6, -5, 54, 31, 0], [0, 7.2, -6, 49, 23, 0]],
-  [[1.2, 6, -3, 48, 27, 0.3], [0, 6.6, -5, 48, 24, -0.08]], [[0, 7.6, -4, 49, 22, -0.16], [0, 6.6, -4, 53, 28, 0.1]], [[0, 6, -5, 53, 32, 0.12], [0, 6.4, -5, 47, 24, -0.02]],
+  [[0.8, 6.4, -5, 51, 30, 0.16], [0, 6.8, -5, 44, 25, 0.02]], [[-0.4, 6, -2, 51, 31, -0.2], [1, 6.8, -3, 48, 25, 0.08]], [[-3.4, 5.5, -4, 43, 25, -0.12], [0, 6.4, -4, 54, 27, 0.05]],
+  [[-1, 6.6, -3, 46, 24, 0.22], [0.4, 5.2, -2, 48, 28, -0.04]], [[0, 8.5, -6, 48, 21, -0.14], [0, 6.8, -5, 53, 27, 0.06]], [[0, 6, -5, 54, 31, 0], [0, 7.2, -6, 49, 23, 0]],
+  [[1.2, 6, -3, 48, 27, 0.3], [0, 6.6, -5, 48, 24, -0.08]], [[0, 7, -4, 50, 22, -0.16], [0, 6.6, -4, 53, 28, 0.1]], [[0, 6, -5, 53, 32, 0.12], [0, 6.4, -5, 47, 24, -0.02]],
   [[0, 9, -9, 50, 20, 0.1], [0, 6.4, -7, 52, 28, 0]], [[0, 8.6, -5, 57, 28, -0.16], [0, 9, -5, 54, 21, 0.08]], [[-1, 5.2, -4, 49, 27, -0.14], [0, 6, -5, 54, 28, 0.08]],
   [[1.2, 6.6, -5, 51, 25, 0.12], [-0.6, 6.8, -5, 50, 25, -0.1]], [[0, 5.8, -4, 55, 29, 0], [0, 7, -6, 50, 23, 0.04]], [[0, 8.6, -5, 47, 22, 0.14], [0, 7.6, -4, 53, 27, -0.05]],
   [[0, 4.6, -4, 45, 29, -0.1], [0, 7.6, -5, 54, 24, 0.08]], [[-0.4, 4.8, -2, 49, 31, 0.16], [1, 5.4, -2, 47, 26, 0]], [[0.8, 6.8, -4, 50, 27, -0.1], [0, 7.4, -4, 47, 23, 0.02]],
@@ -688,7 +688,7 @@ let shown = -1;
 H.onStep((time) => {
   const s = shotAt(time); if (s !== shown) { shown = s; HS.forEach((l, k) => l.forEach((p) => { p.h.group.visible = k === s; })); SKYH[s].reset(1); }   // the painted sky already stands at the cut: no gap behind the rising pieces
   // a piece that rises later is not on the page before its turn, so nothing rises through it
-  for (const p of HS[s]) if (!p.h.swayAmp) { const r = p.h.pivot.rotation, x = r.x; r.x = x * Math.min(1, Math.abs(x) / 0.3); }   // the hinge's settling bounce is damped near upright, so stacked cards never cut into each other
+  for (const p of HS[s]) if (!p.h.swayAmp) { const r = p.h.pivot.rotation, x = r.x; r.x = x > 0 ? x * 0.08 : x * Math.min(1, -x / 0.3); }   // the hinge's settling bounce is damped near upright, so stacked cards never cut into each other
   for (const p of HS[s]) if (p.front) p.h.pivot.rotation.x = Math.abs(p.h.pivot.rotation.x);
   for (const p of HS[s]) if (p.lead) p.h.pivot.rotation.x = p.lead.h.pivot.rotation.x;
   const lt = time - START[s] - 0.12; for (const p of HS[s]) if (p.d >= 0.3) { const k = ramp(lt, p.d - 0.04, p.d + 0.22); p.h.group.visible = k > 0.002; p.h.group.scale.setScalar(Math.max(0.002, k)); }   // only the diorama on stage is standing
